@@ -1,4 +1,9 @@
 # Inspecting
+
+while read line; do
+  echo "$line"
+done
+
 head trades.log -> print the first 10 lines
 head -20 trades.log -> print first 20 lines
 
@@ -10,7 +15,39 @@ chmod +x bash.sh to give permission
 ./bash.sh trades.log to run
 file=$1 means set file = the first field: trades.log
 $0 is the script name itself
+> name.log create new log file, but make the file new if exists
 
+
+# after Inspecting, try extract something first
+while read line; do
+  echo "$line" | grep -o 'symbol=[A-Z]*'
+done
+
+# then try to add some logic to filtering
+while read line; do
+  if echo "$line" | grep -q 'ERROR'; then
+    echo "$line"
+  fi
+done
+
+# then add some aggregation
+count=0
+while read line; do
+  if echo "$line" | grep -q 'ERROR'; then
+    count=$((count+1))
+  fi
+done
+echo "$count"
+
+
+echo x -> x
+echo $x -> 15, value of x
+echo "$x" -> 15, value of x
+echo '$' -> $x, literal
+
+x="*.txt"
+echo $x -> bash.txt, bash2.txt, expand the value of x
+echo "$x" -> *.txt, which is the plain value of x
 
 # Counting
 wc file.txt -> #of lines, words, bytes
@@ -19,18 +56,25 @@ wc -w file.txt ->  words
 wc -c file.txt -> bytes
 wc -m file.txt -> characters
 
+# Find
 grep ERROR trades.log | wc -l -> count the number of line with ERROR
 grep 'ERROR|WARN' trades.log -> single quote for string, double for variables
+when 'ERROR' is a single word without specific character or space, it's the same with and w/o quote
 grep ERROR trades.log -> without wc -l, it will give you the whole line
 grep -i warn trades.log -> fine lines with warn but case insensitive
 grep warn trades.log -> cannot find anything, because only WARN exists
+grep -v '^#' file        # remove comments
+grep -v '^$' file        # remove empty lines
+
+grep 'ERROR' execution.log > error_orders.log
+find lines with error and save it elsewhere
 
 grep -o 'symbol=[A-Z]*' trades.log -> -o means print only the matching part
     without -o, print the entire line with the matching pattern
     with -o, print symbol=AAPL only
     [A-Z] means any single uppercase letter
     * means 0 or more of the preceding character class, [A-Z]here
-    symbol=aapl not allowed bc lowercase
+    symbol=aapl not allowed bc lowercase 
     symbol=BRK.B not allowed bc with .
     symbol=123 not allowed
 
@@ -60,7 +104,33 @@ NF: number of fields
 time=10:01 symbol=AAPL latency_ms=135 qty=10
 $1=time=10:01, ... $4=qty=10, NF=4
 
-awk '{print $1, $3}' trades.log: print the first and third field of each line
+# Stream Editor
+sed: for each line, apply a rule, print every line after processing by default
+sed -n: only prints lines I explicitly told
+'s/.../.../p': s/pattern/replacement/flags
+.*symbol=\([^|]*\).*: .*: zero of more of anything
+    [^|]*: ^inside a bracket means NOT, | is just literal |, [] is character
+    any number of characters that are not |
+    ^ outside of bracket means start of line
+\1 in replacement part means to capture the first group
+p: a flag that means print the line IF there is a successful substitution
+if -n is used with sed, there must be a p to print something
+g: global flag, replace all occurrences on each line
+
+for f in *.log; do
+echo "$f"
+done
+
+while read line; do
+echo "$line"
+done < execution.log, < tell code what to read
+
+if [ "$x" -gt 10 ]; then
+echo beginning
+fi
+
+
+awk '{print $1, $3}' trades.log: print the first and third field of each line, without -F, it's splitting by empty space
 awk -F',' '{print $2}' : find delimiter ',' and print the second field, -F works in awk as separator
 awk '$3 > 100 {print}' : even though my $3 are all 'INFO', 'INFO' > '100', all lines are printed
 awk '{sum+=$2} END {print sum}': my $2 are all 09:xx:xx, then awk convert 09 to 9 and stop at :, thus output 81 = 9x9

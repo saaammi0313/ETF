@@ -1,0 +1,27 @@
+cat << 'EOF' > name.log
+xxxabd
+EOF
+writes the literal text between the two EOF into name.log
+cat: reads from stdin, writes to stdout
+<< 'EOF': read input until you still a line this is exactly 'EOF'
+with quote 'EOF' means do not exand anything inside the heredoc
+
+cat << EOF > execution.log
+User is $USER
+Date is $(date)
+EOF
+will output:
+User is alice
+Date is Mon Jan 19 12:34:56 PST 2026
+
+> name.log: output redirect to file
+
+# filtering
+sed -n '/^symbol=[^|]*|price=/p' execution.log
+=
+grep -E '^symbol=[^|]*\|price=' execution.log
+
+# extracting
+grep -oE '^symbol=[^|]*\|price=' execution.log | cut -d'=' -f2 | cut -d'|' -f1
+=
+sed -n 's/^symbol=\([^|]*\)|price=/\1/p' execution.log
