@@ -1,0 +1,97 @@
+# Inspecting
+head trades.log -> print the first 10 lines
+head -20 trades.log -> print first 20 lines
+
+less trades.log -> open the file into interactive format
+
+touch abc.sh create a file or do nothing if already there
+vim abc.sh open the file -> press i to edit -> press esc, :wq, enter to save and close
+chmod +x bash.sh to give permission
+./bash.sh trades.log to run
+file=$1 means set file = the first field: trades.log
+$0 is the script name itself
+
+
+# Counting
+wc file.txt -> #of lines, words, bytes
+wc -l file.txt -> 15 file.txt -> 15lines
+wc -w file.txt ->  words
+wc -c file.txt -> bytes
+wc -m file.txt -> characters
+
+grep ERROR trades.log | wc -l -> count the number of line with ERROR
+grep 'ERROR|WARN' trades.log -> single quote for string, double for variables
+grep ERROR trades.log -> without wc -l, it will give you the whole line
+grep -i warn trades.log -> fine lines with warn but case insensitive
+grep warn trades.log -> cannot find anything, because only WARN exists
+
+grep -o 'symbol=[A-Z]*' trades.log -> -o means print only the matching part
+    without -o, print the entire line with the matching pattern
+    with -o, print symbol=AAPL only
+    [A-Z] means any single uppercase letter
+    * means 0 or more of the preceding character class, [A-Z]here
+    symbol=aapl not allowed bc lowercase
+    symbol=BRK.B not allowed bc with .
+    symbol=123 not allowed
+
+-E means extended regex, when with grep or sed
+with -E, [A-Z]+, (foo|bar), (a|b)c is allowed
+without -E, need to write [A-Z]\+, \(foo\|bar\), \(a\|b\)c
+
+grep -o 'symbol=[A-Z]*' trades.log | cut -d= -f2
+cut -d= -f2 -> cut splits each input line into fields
+    -d is delimiter, -d= means = is the delimiter to splits
+    -d= split symbol=AAPL into 1: symbol, 2: AAPL
+    -f is field, 2 means the second fields
+cut -d= -f2 extract the second field after splitting
+
+uniq always come after sort, because uniq only works on consecutive duplicates
+-c means count
+uniq -c prints the count of each
+uniq -d prints duplicated lines that appears more than one
+uniq -u prints lines that appear exactly one
+uniq -i treats aapl and AAPL the same
+uniq -f1 measn ignore the first field when comparing
+
+sort -n -> sort by numerical value not lexicographic order
+sort -r -> sort in reverse order, descending, highest to lowest
+
+NF: number of fields
+time=10:01 symbol=AAPL latency_ms=135 qty=10
+$1=time=10:01, ... $4=qty=10, NF=4
+
+awk '{print $1, $3}' trades.log: print the first and third field of each line
+awk -F',' '{print $2}' : find delimiter ',' and print the second field, -F works in awk as separator
+awk '$3 > 100 {print}' : even though my $3 are all 'INFO', 'INFO' > '100', all lines are printed
+awk '{sum+=$2} END {print sum}': my $2 are all 09:xx:xx, then awk convert 09 to 9 and stop at :, thus output 81 = 9x9
+
+for (i=1; i<=NF; i++): iterates through $1...$NF
+if ($i ~ /latency_ms=/): ~ is a regex match operator
+checks if field contains latency_ms= 
+if ($i ~ /^price=/), then price= must be the beginning of the field
+without ^, price= can be like abcprice=
+if ($i ~ /=100$/), then the field need to end with =100
+split($i, a, "="): split latency_ms=135 to a[1] = "latency_ms", a[2] = "135"
+if (a[2] > 100) print: print the entire original line
+
+END {} is needed for something only run once at the end of the awk
+
+split() does inside awk
+awk: analyze, it does parse, compute, decide inside {}
+grep: find, by selecting lines by pattern
+sed: transform by editing text streams
+cut: extract fields
+sort
+uniq
+
+# top 3 highest-latency trades
+awk '
+{
+  for (i=1; i<=NF; i++) {
+    if ($i ~ /^latency_ms=/) {
+      split($i, a, "=")
+      print a[2], $0
+    }
+  }
+}
+' trades.log | sort -nr | head -3
