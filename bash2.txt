@@ -16,6 +16,11 @@ Date is Mon Jan 19 12:34:56 PST 2026
 
 > name.log: output redirect to file
 
+while read line; do
+  echo "$line"
+done
+
+
 # filtering
 sed -n '/^symbol=[^|]*|price=/p' execution.log
 =
@@ -25,3 +30,134 @@ grep -E '^symbol=[^|]*\|price=' execution.log
 grep -oE '^symbol=[^|]*\|price=' execution.log | cut -d'=' -f2 | cut -d'|' -f1
 =
 sed -n 's/^symbol=\([^|]*\)|price=/\1/p' execution.log
+
+sed 's/^\[[^]]*\] //' execution.log
+replace with empty, no flag
+pattern here: ^\[[^]]*\]: ^start of line
+[^]]* : [^]] the outside complete bracket is character class
+^] insides means not ], and stop at the first right bracket]
+a space after \] means everything after bracket is removed
+
+sed 's/|/ /g' execution.log replace all occurrences in each line
+sed -n 's/|/ /p' execution.log only replace first occurrence each line
+sed 's/|/ /' execution.log prints everyline no matter replacement happen or not
+
+awk -F'|' '
+{
+  for (i=1;i<=NF;i++) {
+    if ($i ~ /^latency=/) {
+      gsub("latency=|ms","",$i)
+      if ($i > 100) print
+    }
+  }
+}
+' execution.log
+
+-F'|' '|' is delimiter, then iterate through fields
+if found field starting with latency=
+gsub(regex, replacement, target)
+gsub("latency=|ms","",$i) : | here means or, replace latency= or ms to nothing
+$i is the target to find matching regex, and i$ left with number after gsub
+
+this command print a temporary view of the file, looks like latency= or ms are replaced and gone
+but you need > execution_clean.log to actually save it
+
+Print all lines with latency > 100
+while read line; do
+  latency=$(echo "$line" | grep -o 'latency_ms=[0-9]*' | cut -d= -f2)
+  if [ "$latency" -gt 100 ]; then
+    echo "$line"
+  fi
+done < trades.log
+
+count=0
+
+while read line; do
+  if echo "$line" | grep -q 'ERROR'; then
+    count=$((count+1))
+  fi
+done < trades.log
+
+echo "$count"
+
+for f in *.log; do
+  if grep -q 'ERROR' "$f"; then
+    echo "$f"
+  fi
+done
+-q means quiet here, do nothing immediately if found, go to then
+
+while read line; do
+  echo "$line" | sed -n 's/.*symbol=\([^ ]*\).*/\1/p'
+done < trades.log
+
+> slow_trades.log
+
+while read line; do
+  latency=$(echo "$line" | grep -o 'latency_ms=[0-9]*' | cut -d= -f2)
+  if [ "$latency" -gt 100 ]; then
+    echo "$line" >> slow_trades.log
+  fi
+done < trades.log
+
+while read line; do
+  if echo "$line" | grep -q 'ERROR'; then
+    echo "Found error:"
+    echo "$line"
+    break
+  fi
+done < trades.log
+
+while read line; do
+  if echo "$line" | grep -q 'WARN'; then
+    continue
+  fi
+  echo "$line"
+done < trades.log
+
+buy=0
+sell=0
+
+while read line; do
+  if echo "$line" | grep -q 'side=BUY'; then
+    buy=$((buy+1))
+  elif echo "$line" | grep -q 'side=SELL'; then
+    sell=$((sell+1))
+  fi
+done < trades.log
+
+echo "BUY: $buy"
+echo "SELL: $sell"
+
+
+# *ERROR* is pattern matching, no regex needed
+line="ERROR: connection failed"
+if [[ "$line" == *ERROR* ]]; then
+  echo "Found error"
+fi
+
+# file exists
+file="data.csv"
+if [[ -f "$file" ]]; then
+  echo "File exists"
+fi
+
+# string equality
+env="prod"
+if [[ "$env" == "prod" ]]; then
+  echo "Production mode"
+fi
+
+count=0
+
+((count++))
+((count+=2))
+
+echo "$count"
+
+latency=120
+
+if (( latency > 100 )); then
+  echo "High latency"
+fi
+
