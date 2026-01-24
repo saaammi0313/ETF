@@ -1,0 +1,76 @@
+pwd
+ls
+ls -l -> -l means long format
+ls -lh -> -h means human-readable size
+cd ~ -> cd home directory, /Users/zhang
+ls *.log -> show all .log files 
+cd - previous directory
+cd .. last directory
+mv old_name.txt new_name.txt
+
+ls -lh *.log | sort -k5 -h | tail -1
+-k5: use the 5th whilespace-separated field as sort key
+-h: human-numeric sort
+
+cp trades.log backup/ copy to backup/
+cp -r results/ backup/ copy recursively
+
+rm -i *.tmp delete temporary files safely
+rm -r directory
+
+# run the script analyze.py on all csv files
+for f in *.csv; do
+  python analyze.py "$f"
+done
+
+for f in *.csv; do
+  echo "Processing $f"
+  python analyze.py "$f" > "out_${f%.csv}.log" 2>&1
+done
+as > already send stdout to .log file, 2(stderr) > send to where &1 was sent to
+
+>: overwrite file
+>>: append to file
+2>: redirect stderr
+
+chmod +x file.sh give permission
+chmod 644 file.txt
+
+-f file if file exists
+-d dir if directory exists
+-e path if path exists
+-r file is file readable
+-w file is file writable
+-x file is file executable
+
+# rename all .txt outputs to .log
+for f in *.txt; do
+  mv "$f" "${f%.txt}.log"
+done
+${f%.txt} means ${variable%pattern}, take the value of f and remove the .txt
+
+f="archive.tar.txt"
+
+${f%.*} means remove shortest suffix -> archive.tar
+${f%%.*} remove longest suffix -> archive
+
+f="/home/sam/projects/app/main.py"
+${f#./home/sam/} remove shortest prefix -> projects/app/main.py
+${f##*/} remove longest prefix -> main.py
+
+
+tab=()
+while read country; do 
+    tab+=("$country")
+done
+
+# print length of table
+echo "${#tab[@]}"
+# print the entire array
+echo "${arr[@]}"
+
+echo "${arr[0]}"
+echo "${arr[@]:start:length}"
+
+# print the index
+echo "${!arr[@]}"

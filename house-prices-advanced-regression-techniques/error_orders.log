@@ -1,0 +1,2 @@
+[2025-01-15T09:30:04] level=ERROR|order_id=9004|symbol=AAPL|side=SELL|qty=150|price=189.10|latency=220ms|reason=REJECTED
+[2025-01-15T09:30:06] level=ERROR|order_id=9006|symbol=NVDA|side=BUY|qty=500|price=569.00|latency=310ms|reason=TIMEOUT

@@ -4,8 +4,12 @@ while read line; do
   echo "$line"
 done
 
+while read -r line, keep backslash  Hello \world
+while IFS= read -r line || [[ -n $line ]]; to be very safe
+
 head trades.log -> print the first 10 lines
 head -20 trades.log -> print first 20 lines
+head -n -20 | tail -n -11
 
 less trades.log -> open the file into interactive format
 
@@ -43,7 +47,7 @@ echo "$count"
 echo x -> x
 echo $x -> 15, value of x
 echo "$x" -> 15, value of x
-echo '$' -> $x, literal
+echo '$x' -> $x, literal
 
 x="*.txt"
 echo $x -> bash.txt, bash2.txt, expand the value of x
@@ -56,6 +60,15 @@ wc -w file.txt ->  words
 wc -c file.txt -> bytes
 wc -m file.txt -> characters
 
+# Replace
+tr [OPTIONS] SET1 [SET2]
+echo "hello world" | tr 'a-z' 'A-Z'
+echo "2026-01-21" | tr '-' '/'
+[:lower:], [:upper:]
+echo "a b c" | tr -d ' ' delete ' '
+echo "a    b     c" | tr -s ' ' -> # a b c collapse multiple ' ' to one ' '
+echo "ID: 123-45" | tr -cd '[:digit:]' -> # 12345 -c is like NOT, delete non-digit
+
 # Find
 grep ERROR trades.log | wc -l -> count the number of line with ERROR
 grep 'ERROR|WARN' trades.log -> single quote for string, double for variables
@@ -63,11 +76,17 @@ when 'ERROR' is a single word without specific character or space, it's the same
 grep ERROR trades.log -> without wc -l, it will give you the whole line
 grep -i warn trades.log -> fine lines with warn but case insensitive
 grep warn trades.log -> cannot find anything, because only WARN exists
-grep -v '^#' file        # remove comments
+grep -v '^#' file        # remove comments, -v means invert, not matching
 grep -v '^$' file        # remove empty lines
 
 grep 'ERROR' execution.log > error_orders.log
 find lines with error and save it elsewhere
+
+grep -i 'ERROR' will match ERROR, ERRORS, CRITICAL_ERROR, error_code
+grep -iw 'ERROR' will only match ERROR stand alone, w means whole word
+grep -iw 'the\|that\|then\|those'
+grep -E '([0-9])(\1| \1)' [0-9] mean digit, \1 mean group 1 in first() again,  \1 mean space and mean group 1 in first() again
+
 
 grep -o 'symbol=[A-Z]*' trades.log -> -o means print only the matching part
     without -o, print the entire line with the matching pattern
@@ -88,17 +107,33 @@ cut -d= -f2 -> cut splits each input line into fields
     -d= split symbol=AAPL into 1: symbol, 2: AAPL
     -f is field, 2 means the second fields
 cut -d= -f2 extract the second field after splitting
+'\t' is assumed to be the delimiter if not passed in 
+
+cut -c3: extract the third character
+cut -c1-3: character 1-3
+cut -c3-: from 3rd to end
+
 
 uniq always come after sort, because uniq only works on consecutive duplicates
 -c means count
+uniq removes duplicated lines while keeping the unique ones
 uniq -c prints the count of each
 uniq -d prints duplicated lines that appears more than one
 uniq -u prints lines that appear exactly one
-uniq -i treats aapl and AAPL the same
+uniq -i treats aapl and AAPL the same and remove duplicated
 uniq -f1 measn ignore the first field when comparing
 
+sort -> sort in lexicographic
 sort -n -> sort by numerical value not lexicographic order
 sort -r -> sort in reverse order, descending, highest to lowest
+
+# paste merges lines of files horizontally (line-by-line), joining them with a delimiter.
+paste [OPTIONS] [FILE...]
+paste file1 file2 -> Line 1 of file1 + delimiter + line 1 of file2
+paste -s -> serial mode, merge to the same line
+paste -s -d ',:' -> -d paste in delimiter
+paste - - -> line 1 line 2 into line 1, line 3 line 4 into line 2, pairing up
+
 
 NF: number of fields
 time=10:01 symbol=AAPL latency_ms=135 qty=10
@@ -129,11 +164,17 @@ if [ "$x" -gt 10 ]; then
 echo beginning
 fi
 
+[[ cond1 && cond2 ]] and 
+[[ cond1 || cond2 ]] or 
+[[ ! cond ]] not
+[[ ( $x -gt 10 && $x -lt 20 ) || $x -eq 100 ]] grouping with ()
+
 
 awk '{print $1, $3}' trades.log: print the first and third field of each line, without -F, it's splitting by empty space
 awk -F',' '{print $2}' : find delimiter ',' and print the second field, -F works in awk as separator
 awk '$3 > 100 {print}' : even though my $3 are all 'INFO', 'INFO' > '100', all lines are printed
 awk '{sum+=$2} END {print sum}': my $2 are all 09:xx:xx, then awk convert 09 to 9 and stop at :, thus output 81 = 9x9
+awk '{sum+=$2} END {print "sum is", sum}'
 
 for (i=1; i<=NF; i++): iterates through $1...$NF
 if ($i ~ /latency_ms=/): ~ is a regex match operator
@@ -165,3 +206,6 @@ awk '
   }
 }
 ' trades.log | sort -nr | head -3
+
+# replace with this if while read line was missing something in the last line
+while IFS= read -r line || [[ -n $line ]]; do …

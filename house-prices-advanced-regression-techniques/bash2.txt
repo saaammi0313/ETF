@@ -41,6 +41,7 @@ a space after \] means everything after bracket is removed
 sed 's/|/ /g' execution.log replace all occurrences in each line
 sed -n 's/|/ /p' execution.log only replace first occurrence each line
 sed 's/|/ /' execution.log prints everyline no matter replacement happen or not
+sed 's/|/ /gi' -> i means insensitive
 
 awk -F'|' '
 {

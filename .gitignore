@@ -1,4 +1,15 @@
-__pycache__/
-.env
-*.log
+# macOS
 .DS_Store
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Kaggle datasets
+data/
+input/
+*.csv
+*.zip
+*.7z
+*.parquet

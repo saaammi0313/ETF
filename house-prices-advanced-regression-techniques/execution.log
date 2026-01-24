@@ -1,0 +1,7 @@
+[2025-01-15T09:30:01] level=INFO|order_id=9001|symbol=AAPL|side=BUY|qty=100|price=189.23|latency=12ms
+[2025-01-15T09:30:02] level=INFO|order_id=9002|symbol=MSFT|side=SELL|qty=50|price=412.10|latency=18ms
+[2025-01-15T09:30:03] level=WARN|order_id=9003|symbol=NVDA|side=BUY|qty=200|price=567.80|latency=95ms
+[2025-01-15T09:30:04] level=ERROR|order_id=9004|symbol=AAPL|side=SELL|qty=150|price=189.10|latency=220ms|reason=REJECTED
+[2025-01-15T09:30:05] level=INFO|order_id=9005|symbol=GOOG|side=BUY|qty=10|price=142.55|latency=14ms
+[2025-01-15T09:30:06] level=ERROR|order_id=9006|symbol=NVDA|side=BUY|qty=500|price=569.00|latency=310ms|reason=TIMEOUT
+[2025-01-15T09:30:07] level=INFO|order_id=9007|symbol=TSLA|side=SELL|qty=40|price=243.70|latency=21ms

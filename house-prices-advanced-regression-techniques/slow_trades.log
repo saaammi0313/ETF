@@ -1,0 +1,1 @@
+2025-01-15 09:30:06 ERROR trade_id=1006 symbol=MSFT side=BUY  qty=300 price=411.95 venue=NASDAQ latency_ms=220 error=REJECTED

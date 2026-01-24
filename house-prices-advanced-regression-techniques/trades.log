@@ -1,0 +1,9 @@
+2025-01-15 09:30:01 INFO  trade_id=1001 symbol=AAPL side=BUY  qty=100 price=189.23 venue=NASDAQ latency_ms=12
+2025-01-15 09:30:02 INFO  trade_id=1002 symbol=MSFT side=SELL qty=50  price=412.10 venue=NASDAQ latency_ms=18
+2025-01-15 09:30:03 INFO  trade_id=1003 symbol=NVDA side=BUY  qty=200 price=567.80 venue=NASDAQ latency_ms=25
+2025-01-15 09:30:04 WARN  trade_id=1004 symbol=AAPL side=SELL qty=150 price=189.10 venue=NYSE  latency_ms=45
+2025-01-15 09:30:05 INFO  trade_id=1005 symbol=GOOG side=BUY  qty=10  price=142.55 venue=NASDAQ latency_ms=14
+2025-01-15 09:30:06 ERROR trade_id=1006 symbol=MSFT side=BUY  qty=300 price=411.95 venue=NASDAQ latency_ms=220 error=REJECTED
+2025-01-15 09:30:07 INFO  trade_id=1007 symbol=NVDA side=SELL qty=80  price=568.20 venue=NASDAQ latency_ms=19
+2025-01-15 09:30:08 INFO  trade_id=1008 symbol=AAPL side=BUY  qty=120 price=189.30 venue=NYSE  latency_ms=16
+2025-01-15 09:30:09 WARN  trade_id=1009 symbol=TSLA side=BUY  qty=60  price=243.50 venue=NASDAQ latency_2025-01-15 09:30:09 WARN0 2025-01-15 09:30:09 WARN  trade_id=1009 symbol=TSLA side=BUY  qty=60  price=243.50 venue=NASDAQ latency_20251 2025-01-15 09:30:09 WARN  trade_id=1009 symbol=TSLA side=BUY  qty=60  price=243.50 venue=NASDAQ latency_20255-2025-01-15 09:30:09 WARN  trade_id=1009 symbol=TSLA side=BUY  qty=60  price=243.50 venue=NASDAQ latency_2025-02025-01-15 09:30:09 WARN  trade_id=1009 symbol=TSLA side=BUY  qty=60  price=243.50 venue=NASDAQ latency_2025-2025-01-15 09:30:09 WARN  trade_id=1009 symbol=TSLA side=BUY  qty=60  price=243.50 venue=NASDAQ latency_22025-01-15 09:30:15 INFO  trade_id=1015 symbol=NVDA side=BUY  qty=150 price=568.90 venue=NYSE  latency_ms=22
